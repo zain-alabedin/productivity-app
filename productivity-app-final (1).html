@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة الإنتاجية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#6366f1',
+                        secondary: '#8b5cf6',
+                        accent: '#ec4899',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&family=Inter:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Cairo', 'Inter', sans-serif;
+            transition: background-color 0.3s ease;
+        }
+        
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .dark .glass-effect {
+            background: rgba(31, 41, 55, 0.95);
+            border: 1px solid rgba(75, 85, 99, 0.3);
+        }
+        
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+        
+        .dark .card-hover:hover {
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .tab-active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .time-block {
+            aspect-ratio: 1;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid #d1d5db;
+            font-weight: 600;
+            position: relative;
+            overflow: hidden;
+            background: white;
+        }
+        
+        .dark .time-block {
+            border-color: #6b7280;
+            background: #374151;
+        }
+        
+        .time-block:hover {
+            transform: scale(1.05);
+            border-color: #8b5cf6;
+            box-shadow: 0 4px 8px rgba(139, 92, 246, 0.3);
+        }
+        
+        .time-block.productive {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            border-color: #059669;
+            box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.4);
+        }
+        
+        /* Modern partial fill with gradient overlay */
+        .time-block.partial-fill {
+            background: linear-gradient(to top, 
+                rgba(16, 185, 129, 0.95) 0%, 
+                rgba(5, 150, 105, 0.95) var(--fill-height), 
+                rgba(255, 255, 255, 0.1) var(--fill-height), 
+                rgba(255, 255, 255, 0.1) 100%);
+            border-color: #10b981;
+            box-shadow: 0 2px 4px rgba(16, 185, 129, 0.2);
+        }
+        
+        .dark .time-block.partial-fill {
+            background: linear-gradient(to top, 
+                rgba(16, 185, 129, 0.9) 0%, 
+                rgba(5, 150, 105, 0.9) var(--fill-height), 
+                rgba(55, 65, 81, 1) var(--fill-height), 
+                rgba(55, 65, 81, 1) 100%);
+        }
+        
+        /* Animated progress indicator */
+        .time-block.partial-fill::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #10b981, #34d399, #10b981);
+            background-size: 200% 100%;
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        
+        /* Text visibility enhancement */
+        .time-block .time-label {
+            position: relative;
+            z-index: 2;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+            font-weight: 700;
+        }
+        
+        .time-block.partial-fill .time-label,
+        .time-block.productive .time-label {
+            color: white;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .settings-panel {
+            position: fixed;
+            top: 0;
+            right: -400px;
+            width: 400px;
+            height: 100vh;
+            background: white;
+            box-shadow: -5px 0 15px rgba(0, 0, 0, 0.1);
+            transition: right 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .dark .settings-panel {
+            background: #1f2937;
+            box-shadow: -5px 0 15px rgba(0, 0, 0, 0.5);
+        }
+        
+        .settings-panel.open {
+            right: 0;
+        }
+        
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            z-index: 999;
+        }
+        
+        .overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        
+        .nav-tabs {
+            display: flex;
+            gap: 0.5rem;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        
+        .nav-tabs::-webkit-scrollbar {
+            display: none;
+        }
+        
+        .nav-tab {
+            padding: 0.75rem 1.5rem;
+            border-radius: 9999px;
+            font-weight: 600;
+            white-space: nowrap;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid transparent;
+            color: #4b5563;
+        }
+        
+        .dark .nav-tab {
+            background: rgba(31, 41, 55, 0.8);
+            color: #d1d5db;
+        }
+        
+        .nav-tab:hover {
+            background: rgba(255, 255, 255, 1);
+            border-color: #667eea;
+            color: #667eea;
+        }
+        
+        .dark .nav-tab:hover {
+            background: rgba(55, 65, 81, 1);
+        }
+        
+        .nav-tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: transparent;
+        }
+        
+        .emoji-picker {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 0.5rem;
+            padding: 0.5rem;
+        }
+        
+        .emoji-btn {
+            font-size: 1.5rem;
+            padding: 0.5rem;
+            cursor: pointer;
+            border-radius: 0.5rem;
+            transition: all 0.2s;
+        }
+        
+        .emoji-btn:hover {
+            background: #f3f4f6;
+            transform: scale(1.1);
+        }
+        
+        .dark .emoji-btn:hover {
+            background: #374151;
+        }
+        
+        .calendar-day {
+            min-height: 100px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .calendar-day:hover {
+            background: #f9fafb;
+            transform: scale(1.02);
+        }
+        
+        .dark .calendar-day:hover {
+            background: #374151;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900 min-h-screen transition-colors">
+    
+    <!-- Overlay -->
+    <div class="overlay" id="overlay" onclick="closeSettings()"></div>
+    
+    <!-- Settings Panel -->
+    <div class="settings-panel" id="settingsPanel">
+        <div class="p-6 h-full overflow-y-auto">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold dark:text-white" data-lang-ar="الإعدادات" data-lang-en="Settings">الإعدادات</h2>
+                <button onclick="closeSettings()" class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors">
+                    <svg class="w-6 h-6 dark:text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <!-- User Name -->
+            <div class="mb-6">
+                <label class="block text-sm font-semibold mb-2 dark:text-gray-300" data-lang-ar="اسم المستخدم" data-lang-en="Username">اسم المستخدم</label>
+                <input type="text" id="usernameInput" placeholder="أدخل اسمك..." 
+                    class="w-full px-4 py-3 border-2 border-gray-200 dark:border-gray-600 rounded-xl focus:border-indigo-500 focus:outline-none dark:bg-gray-700 dark:text-white">
+            </div>
+            
+            <!-- Language -->
+            <div class="mb-6">
+                <label class="block text-sm font-semibold mb-2 dark:text-gray-300" data-lang-ar="اللغة" data-lang-en="Language">اللغة</label>
+                <select id="languageSelect" onchange="changeLanguage(this.value)" 
+                    class="w-full px-4 py-3 border-2 border-gray-200 dark:border-gray-600 rounded-xl focus:border-indigo-500 focus:outline-none dark:bg-gray-700 dark:text-white">
+                    <option value="ar">العربية</option>
+                    <option value="en">English</option>
+                </select>
+            </div>
+            
+            <!-- Theme -->
+            <div class="mb-6">
+                <label class="block text-sm font-semibold mb-2 dark:text-gray-300" data-lang-ar="المظهر" data-lang-en="Theme">المظهر</label>
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="setTheme('light')" id="lightThemeBtn" 
+                        class="p-4 border-2 rounded-xl transition-all hover:border-indigo-500 border-indigo-500 bg-indigo-50">
+                        <svg class="w-8 h-8 mx-auto mb-2 text-yellow-500" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 2a1 1 0 011 1v1a1 1 0 11-2 0V3a1 1 0 011-1zm4 8a4 4 0 11-8 0 4 4 0 018 0zm-.464 4.95l.707.707a1 1 0 001.414-1.414l-.707-.707a1 1 0 00-1.414 1.414zm2.12-10.607a1 1 0 010 1.414l-.706.707a1 1 0 11-1.414-1.414l.707-.707a1 1 0 011.414 0zM17 11a1 1 0 100-2h-1a1 1 0 100 2h1zm-7 4a1 1 0 011 1v1a1 1 0 11-2 0v-1a1 1 0 011-1zM5.05 6.464A1 1 0 106.465 5.05l-.708-.707a1 1 0 00-1.414 1.414l.707.707zm1.414 8.486l-.707.707a1 1 0 01-1.414-1.414l.707-.707a1 1 0 011.414 1.414zM4 11a1 1 0 100-2H3a1 1 0 000 2h1z"/>
+                        </svg>
+                        <p class="text-sm font-semibold dark:text-white" data-lang-ar="فاتح" data-lang-en="Light">فاتح</p>
+                    </button>
+                    <button onclick="setTheme('dark')" id="darkThemeBtn" 
+                        class="p-4 border-2 rounded-xl transition-all hover:border-indigo-500 border-gray-300 dark:border-gray-600">
+                        <svg class="w-8 h-8 mx-auto mb-2 text-indigo-500" fill="currentColor" viewBox="0 0 20 20">
+                            <path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/>
+                        </svg>
+                        <p class="text-sm font-semibold dark:text-white" data-lang-ar="مظلم" data-lang-en="Dark">مظلم</p>
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Reset Data -->
+            <div class="mb-6">
+                <button onclick="resetAllData()" 
+                    class="w-full bg-red-500 text-white px-4 py-3 rounded-xl font-semibold hover:bg-red-600 transition-all">
+                    <span data-lang-ar="حذف جميع البيانات" data-lang-en="Delete All Data">حذف جميع البيانات</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Header -->
+    <header class="gradient-bg text-white shadow-lg sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <svg class="w-10 h-10" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M10.394 2.08a1 1 0 00-.788 0l-7 3a1 1 0 000 1.84L5.25 8.051a.999.999 0 01.356-.257l4-1.714a1 1 0 11.788 1.838L7.667 9.088l1.94.831a1 1 0 00.787 0l7-3a1 1 0 000-1.838l-7-3zM3.31 9.397L5 10.12v4.102a8.969 8.969 0 00-1.05-.174 1 1 0 01-.89-.89 11.115 11.115 0 01.25-3.762zM9.3 16.573A9.026 9.026 0 007 14.935v-3.957l1.818.78a3 3 0 002.364 0l5.508-2.361a11.026 11.026 0 01.25 3.762 1 1 0 01-.89.89 8.968 8.968 0 00-5.35 2.524 1 1 0 01-1.4 0zM6 18a1 1 0 001-1v-2.065a8.935 8.935 0 00-2-.712V17a1 1 0 001 1z"/>
+                    </svg>
+                    <div>
+                        <h1 class="text-2xl font-bold" data-lang-ar="منصة الإنتاجية" data-lang-en="Productivity Platform">منصة الإنتاجية</h1>
+                        <p class="text-sm opacity-90" id="welcomeMessage"></p>
+                    </div>
+                </div>
+                <button onclick="openSettings()" class="p-2 rounded-lg hover:bg-white/20 transition-all">
+                    <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M11.49 3.17c-.38-1.56-2.6-1.56-2.98 0a1.532 1.532 0 01-2.286.948c-1.372-.836-2.942.734-2.106 2.106.54.886.061 2.042-.947 2.287-1.561.379-1.561 2.6 0 2.978a1.532 1.532 0 01.947 2.287c-.836 1.372.734 2.942 2.106 2.106a1.532 1.532 0 012.287.947c.379 1.561 2.6 1.561 2.978 0a1.533 1.533 0 012.287-.947c1.372.836 2.942-.734 2.106-2.106a1.533 1.533 0 01.947-2.287c1.561-.379 1.561-2.6 0-2.978a1.532 1.532 0 01-.947-2.287c.836-1.372-.734-2.942-2.106-2.106a1.532 1.532 0 01-2.287-.947zM10 13a3 3 0 100-6 3 3 0 000 6z"/>
+                    </svg>
+                </button>
+            </div>
+            
+            <!-- Navigation Tabs -->
+            <div class="mt-4 nav-tabs">
+                <button onclick="switchTab('dashboard')" id="tab-dashboard" class="nav-tab active">
+                    <span data-lang-ar="لوحة التحكم" data-lang-en="Dashboard">لوحة التحكم</span>
+                </button>
+                <button onclick="switchTab('tasks')" id="tab-tasks" class="nav-tab">
+                    <span data-lang-ar="المهام" data-lang-en="Tasks">المهام</span>
+                </button>
+                <button onclick="switchTab('habits')" id="tab-habits" class="nav-tab">
+                    <span data-lang-ar="العادات" data-lang-en="Habits">العادات</span>
+                </button>
+                <button onclick="switchTab('goals')" id="tab-goals" class="nav-tab">
+                    <span data-lang-ar="الأهداف" data-lang-en="Goals">الأهداف</span>
+                </button>
+                <button onclick="switchTab('journal')" id="tab-journal" class="nav-tab">
+                    <span data-lang-ar="المذكرات" data-lang-en="Journal">المذكرات</span>
+                </button>
+                <button onclick="switchTab('time')" id="tab-time" class="nav-tab">
+                    <span data-lang-ar="تتبع الوقت" data-lang-en="Time Tracking">تتبع الوقت</span>
+                </button>
+                <button onclick="switchTab('challenges')" id="tab-challenges" class="nav-tab">
+                    <span data-lang-ar="التحديات" data-lang-en="Challenges">التحديات</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div class="container mx-auto px-4 py-8">
+        
+        <!-- Dashboard Section -->
+        <div id="section-dashboard" class="fade-in">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="glass-effect rounded-2xl p-6 shadow-lg card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 dark:text-gray-400 text-sm mb-1" data-lang-ar="المهام المكتملة اليوم" data-lang-en="Tasks Completed Today">المهام المكتملة اليوم</p>
+                            <p class="text-3xl font-bold text-indigo-600" id="completedTasksCount">0</p>
+                        </div>
+                        <div class="bg-indigo-100 dark:bg-indigo-900 p-3 rounded-xl">
+                            <svg class="w-8 h-8 text-indigo-600 dark:text-indigo-400" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z"/>
+                                <path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm9.707 5.707a1 1 0 00-1.414-1.414L9 12.586l-1.293-1.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-effect rounded-2xl p-6 shadow-lg card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 dark:text-gray-400 text-sm mb-1" data-lang-ar="مربعات الإنتاجية" data-lang-en="Productive Blocks">مربعات الإنتاجية</p>
+                            <p class="text-3xl font-bold text-purple-600" id="productiveBlocks">0</p>
+                        </div>
+                        <div class="bg-purple-100 dark:bg-purple-900 p-3 rounded-xl">
+                            <svg class="w-8 h-8 text-purple-600 dark:text-purple-400" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-effect rounded-2xl p-6 shadow-lg card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 dark:text-gray-400 text-sm mb-1" data-lang-ar="العادات المنجزة" data-lang-en="Habits Completed">العادات المنجزة</p>
+                            <p class="text-3xl font-bold text-pink-600" id="habitsCompleted">0</p>
+                        </div>
+                        <div class="bg-pink-100 dark:bg-pink-900 p-3 rounded-xl">
+                            <svg class="w-8 h-8 text-pink-600 dark:text-pink-400" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-effect rounded-2xl p-6 shadow-lg card-hover">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-gray-600 dark:text-gray-400 text-sm mb-1" data-lang-ar="التحديات النشطة" data-lang-en="Active Challenges">التحديات النشطة</p>
+                            <p class="text-3xl font-bold text-green-600" id="activeChallenges">0</p>
+                        </div>
+                        <div class="bg-green-100 dark:bg-green-900 p-3 rounded-xl">
+                            <svg class="w-8 h-8 text-green-600 dark:text-green-400" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tasks Section -->
+        <div id="section-tasks" class="hidden fade-in">
+            <div class="glass-effect rounded-2xl p-6 shadow-lg mb-6 dark:text-white">
+                <h2 class="text-2xl font-bold mb-4" data-lang-ar="قائمة المهام" data-lang-en="Task List">قائمة المهام</h2>
+                
+                <!-- Task Input -->
+                <div class="space-y-3 mb-4">
+                    <div class="flex gap-2">
+                        <button onclick="toggleEmojiPicker()" class="px-4 py-3 border-2 border-indigo-300 dark:border-indigo-600 rounded-xl hover:bg-indigo-50 dark:hover:bg-indigo-900/30 transition-all text-2xl" id="selectedEmojiBtn">
+                            📝
+                        </button>
+                        <input type="text" id="taskInput" data-placeholder-ar="أضف مهمة جديدة..." data-placeholder-en="Add new task..." placeholder="أضف مهمة جديدة..." 
+                            class="flex-1 px-4 py-3 border-2 border-indigo-300 dark:border-indigo-600 rounded-xl focus:border-indigo-500 focus:outline-none dark:bg-gray-700 dark:text-white font-medium">
+                    </div>
+                    
+                    <!-- Emoji Picker -->
+                    <div id="emojiPicker" class="hidden bg-white dark:bg-gray-700 border-2 border-indigo-300 dark:border-indigo-600 rounded-xl">
+                        <div class="emoji-picker">
+                            <span class="emoji-btn" onclick="selectEmoji('📚')">📚</span>
+                            <span class="emoji-btn" onclick="selectEmoji('💪')">💪</span>
+                            <span class="emoji-btn" onclick="selectEmoji('💼')">💼</span>
+                            <span class="emoji-btn" onclick="selectEmoji('🏃')">🏃</span>
+                            <span class="emoji-btn" onclick="selectEmoji('🛒')">🛒</span>
+                            <span class="emoji-btn" onclick="selectEmoji('🏠')">🏠</span>
+                            <span class="emoji-btn" onclick="selectEmoji('👨‍👩‍👧‍👦')">👨‍👩‍👧‍👦</span>
+                            <span class="emoji-btn" onclick="selectEmoji('🎯')">🎯</span>
+                            <span class="emoji-btn" onclick="selectEmoji('💻')">💻</span>
+                            <span class="emoji-btn" onclick="selectEmoji('📞')">📞</span>
+                            <span class="emoji-btn" onclick="selectEmoji('✉️')">✉️</span>
+                            <span class="emoji-btn" onclick="selectEmoji('🎨')">🎨</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Difficulty Selector -->
+                    <div class="flex gap-2">
+                        <button onclick="setTaskDifficulty('easy')" id="diff-easy" class="flex-1 px-4 py-2 border-2 border-green-300 dark:border-green-600 rounded-xl font-semibold bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400">
+                            <span data-lang-ar="سهلة" data-lang-en="Easy">سهلة</span>
+                        </button>
+                        <button onclick="setTaskDifficulty('medium')" id="diff-medium" class="flex-1 px-4 py-2 border-2 border-yellow-300 dark:border-yellow-600 rounded-xl font-semibold hover:bg-yellow-100 dark:hover:bg-yellow-900/30 text-gray-600 dark:text-gray-400">
+                            <span data-lang-ar="متوسطة" data-lang-en="Medium">متوسطة</span>
+                        </button>
+                        <button onclick="setTaskDifficulty('hard')" id="diff-hard" class="flex-1 px-4 py-2 border-2 border-red-300 dark:border-red-600 rounded-xl font-semibold hover:bg-red-100 dark:hover:bg-red-900/30 text-gray-600 dark:text-gray-400">
+                            <span data-lang-ar="صعبة" data-lang-en="Hard">صعبة</span>
+                        </button>
+                    </div>
+                    
+                    <button onclick="addTask()" class="w-full gradient-bg text-white px-6 py-3 rounded-xl font-semibold hover:opacity-90 transition-all">
+                        <span data-lang-ar="إضافة المهمة" data-lang-en="Add Task">إضافة المهمة</span>
+                    </button>
+                </div>
+                
+                <div id="tasksList" class="space-y-3"></div>
+            </div>
+        </div>
+
+        <!-- Habits Section -->
+        <div id="section-habits" class="hidden fade-in">
+            <div class="glass-effect rounded-2xl p-6 shadow-lg mb-6 dark:text-white">
+                <h2 class="text-2xl font-bold mb-4" data-lang-ar="العادات اليومية" data-lang-en="Daily Habits">العادات اليومية</h2>
+                <div class="flex gap-2 mb-4">
+                    <input type="text" id="habitInput" data-placeholder-ar="أضف عادة جديدة..." data-placeholder-en="Add new habit..." placeholder="أضف عادة جديدة..." 
+                        class="flex-1 px-4 py-3 border-2 border-purple-300 dark:border-purple-600 rounded-xl focus:border-purple-500 focus:outline-none dark:bg-gray-700 dark:text-white font-medium">
+                    <button onclick="addHabit()" class="bg-purple-600 text-white px-6 py-3 rounded-xl font-semibold hover:bg-purple-700 transition-all">
+                        <span data-lang-ar="إضافة" data-lang-en="Add">إضافة</span>
+                    </button>
+                </div>
+                <div id="habitsList" class="space-y-3"></div>
+            </div>
+        </div>
+
+        <!-- Goals Section -->
+        <div id="section-goals" class="hidden fade-in">
+            <div class="glass-effect rounded-2xl p-6 shadow-lg mb-6 dark:text-white">
+                <h2 class="text-2xl font-bold mb-4" data-lang-ar="الأهداف والإنجازات" data-lang-en="Goals & Achievements">الأهداف والإنجازات</h2>
+                <div class="mb-4 space-y-3">
+                    <input type="text" id="goalInput" data-placeholder-ar="ما هو هدفك؟" data-placeholder-en="What is your goal?" placeholder="ما هو هدفك؟" 
+                        class="w-full px-4 py-3 border-2 border-pink-300 dark:border-pink-600 rounded-xl focus:border-pink-500 focus:outline-none dark:bg-gray-700 dark:text-white font-medium">
+                    <input type="date" id="goalDeadline" 
+                        class="w-full px-4 py-3 border-2 border-pink-300 dark:border-pink-600 rounded-xl focus:border-pink-500 focus:outline-none dark:bg-gray-700 dark:text-white">
+                    <button onclick="addGoal()" class="w-full bg-pink-600 text-white px-6 py-3 rounded-xl font-semibold hover:bg-pink-700 transition-all">
+                        <span data-lang-ar="إضافة هدف" data-lang-en="Add Goal">إضافة هدف</span>
+                    </button>
+                </div>
+                <div id="goalsList" class="space-y-4"></div>
+            </div>
+        </div>
+
+        <!-- Journal Section -->
+        <div id="section-journal" class="hidden fade-in">
+            <div class="glass-effect rounded-2xl p-6 shadow-lg mb-6 dark:text-white">
+                <h2 class="text-2xl font-bold mb-4" data-lang-ar="المذكرات اليومية" data-lang-en="Daily Journal">المذكرات اليومية</h2>
+                
+                <!-- Month/Year Selector -->
+                <div class="flex gap-2 mb-4">
+                    <button onclick="changeMonth(-1)" class="px-4 py-2 bg-indigo-100 dark:bg-indigo-900/30 rounded-xl hover:bg-indigo-200 dark:hover:bg-indigo-900/50">
+                        ◀
+                    </button>
+                    <div class="flex-1 text-center font-bold text-lg" id="currentMonthYear"></div>
+                    <button onclick="changeMonth(1)" class="px-4 py-2 bg-indigo-100 dark:bg-indigo-900/30 rounded-xl hover:bg-indigo-200 dark:hover:bg-indigo-900/50">
+                        ▶
+                    </button>
+                </div>
+                
+                <!-- Calendar Grid -->
+                <div id="journalCalendar" class="grid grid-cols-7 gap-2 mb-6"></div>
+                
+                <!-- Selected Day Journal Entry -->
+                <div id="journalEntryForm" class="hidden space-y-3">
+                    <h3 class="font-bold text-lg" id="selectedDayTitle"></h3>
+                    <input type="text" id="journalTitle" data-placeholder-ar="عنوان المذكرة..." data-placeholder-en="Note title..." placeholder="عنوان المذكرة..." 
+                        class="w-full px-4 py-3 border-2 border-indigo-300 dark:border-indigo-600 rounded-xl focus:border-indigo-500 focus:outline-none dark:bg-gray-700 dark:text-white">
+                    <textarea id="journalContent" rows="5" data-placeholder-ar="اكتب مذكرتك هنا..." data-placeholder-en="Write your note here..." placeholder="اكتب مذكرتك هنا..."
+                        class="w-full px-4 py-3 border-2 border-indigo-300 dark:border-indigo-600 rounded-xl focus:border-indigo-500 focus:outline-none resize-none dark:bg-gray-700 dark:text-white"></textarea>
+                    <button onclick="addJournalEntry()" class="w-full gradient-bg text-white px-6 py-3 rounded-xl font-semibold hover:opacity-90 transition-all">
+                        <span data-lang-ar="حفظ المذكرة" data-lang-en="Save Note">حفظ المذكرة</span>
+                    </button>
+                    
+                    <!-- Existing Entry Display -->
+                    <div id="existingEntry" class="hidden"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Time Tracking Section -->
+        <div id="section-time" class="hidden fade-in">
+            <div class="glass-effect rounded-2xl p-6 shadow-lg mb-6 dark:text-white">
+                <h2 class="text-2xl font-bold mb-4" data-lang-ar="تتبع ساعات الإنتاجية" data-lang-en="Productivity Time Tracking">تتبع ساعات الإنتاجية</h2>
+                
+                <!-- Time Block Size Selector -->
+                <div class="mb-4 flex items-center gap-4">
+                    <label class="font-semibold" data-lang-ar="تقسيم الوقت:" data-lang-en="Time Division:">تقسيم الوقت:</label>
+                    <select id="timeBlockSize" onchange="updateTimeBlockSize()" 
+                        class="px-4 py-2 border-2 border-purple-300 dark:border-purple-600 rounded-xl focus:border-purple-500 focus:outline-none dark:bg-gray-700 dark:text-white font-semibold">
+                        <option value="15" data-lang-ar="كل 15 دقيقة" data-lang-en="Every 15 minutes">كل 15 دقيقة</option>
+                        <option value="30" selected data-lang-ar="كل 30 دقيقة" data-lang-en="Every 30 minutes">كل 30 دقيقة</option>
+                        <option value="60" data-lang-ar="كل ساعة" data-lang-en="Every hour">كل ساعة</option>
+                    </select>
+                </div>
+                
+                <p class="text-gray-600 dark:text-gray-400 mb-4" data-lang-ar="انقر على المربعات لتحديد الأوقات المنتجة" data-lang-en="Click on blocks to mark productive time">انقر على المربعات لتحديد الأوقات المنتجة</p>
+                <div id="timeBlocksGrid" class="grid gap-2 mb-6"></div>
+                <div class="flex items-center justify-between p-4 bg-purple-100 dark:bg-purple-900/50 rounded-xl border-2 border-purple-300 dark:border-purple-700">
+                    <span class="font-semibold text-purple-900 dark:text-purple-200" data-lang-ar="مجموع الوقت المنتج اليوم:" data-lang-en="Total productive time today:">مجموع الوقت المنتج اليوم:</span>
+                    <span class="text-2xl font-bold text-purple-600 dark:text-purple-400" id="totalProductiveTime">0 ساعة</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Challenges Section -->
+        <div id="section-challenges" class="hidden fade-in">
+            <div class="glass-effect rounded-2xl p-6 shadow-lg mb-6 dark:text-white">
+                <h2 class="text-2xl font-bold mb-4" data-lang-ar="التحديات الشخصية" data-lang-en="Personal Challenges">التحديات الشخصية</h2>
+                <div class="mb-4 space-y-3">
+                    <input type="text" id="challengeInput" data-placeholder-ar="ما هو التحدي؟ (مثال: الامتناع عن التدخين)" data-placeholder-en="What is the challenge? (Example: Quit smoking)" placeholder="ما هو التحدي؟ (مثال: الامتناع عن التدخين)" 
+                        class="w-full px-4 py-3 border-2 border-green-300 dark:border-green-600 rounded-xl focus:border-green-500 focus:outline-none dark:bg-gray-700 dark:text-white font-medium">
+                    <input type="number" id="challengeDays" min="1" max="365" data-placeholder-ar="عدد الأيام الكلي" data-placeholder-en="Total number of days" placeholder="عدد الأيام الكلي" 
+                        class="w-full px-4 py-3 border-2 border-green-300 dark:border-green-600 rounded-xl focus:border-green-500 focus:outline-none dark:bg-gray-700 dark:text-white">
+                    <input type="number" id="challengeStartDays" min="0" data-placeholder-ar="كم يوم أمضيت بالفعل؟ (اختياري)" data-placeholder-en="How many days completed already? (optional)" placeholder="كم يوم أمضيت بالفعل؟ (اختياري)" 
+                        class="w-full px-4 py-3 border-2 border-green-300 dark:border-green-600 rounded-xl focus:border-green-500 focus:outline-none dark:bg-gray-700 dark:text-white">
+                    <button onclick="addChallenge()" class="w-full bg-green-600 text-white px-6 py-3 rounded-xl font-semibold hover:bg-green-700 transition-all">
+                        <span data-lang-ar="بدء التحدي" data-lang-en="Start Challenge">بدء التحدي</span>
+                    </button>
+                </div>
+                <div id="challengesList" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Translations
+        const translations = {
+            ar: {
+                'greeting_morning': 'صباح الخير',
+                'greeting_afternoon': 'نهارك سعيد',
+                'greeting_evening': 'مساء الخير',
+                'no_tasks': 'لا توجد مهام بعد',
+                'no_habits': 'لا توجد عادات بعد',
+                'no_goals': 'لا توجد أهداف بعد',
+                'no_journal': 'لا توجد مذكرات بعد',
+                'no_challenges': 'لا توجد تحديات بعد',
+                'deadline': 'الموعد النهائي',
+                'no_deadline': 'بدون موعد',
+                'progress': 'التقدم',
+                'days': 'يوم',
+                'days_left': 'يوم متبقي',
+                'completed': 'مكتمل!',
+                'mark_today': 'أكملت اليوم',
+                'hours': 'ساعة',
+                'minutes': 'دقيقة',
+                'easy': 'سهلة',
+                'medium': 'متوسطة',
+                'hard': 'صعبة',
+                'sun': 'الأحد',
+                'mon': 'الاثنين',
+                'tue': 'الثلاثاء',
+                'wed': 'الأربعاء',
+                'thu': 'الخميس',
+                'fri': 'الجمعة',
+                'sat': 'السبت'
+            },
+            en: {
+                'greeting_morning': 'Good Morning',
+                'greeting_afternoon': 'Good Afternoon',
+                'greeting_evening': 'Good Evening',
+                'no_tasks': 'No tasks yet',
+                'no_habits': 'No habits yet',
+                'no_goals': 'No goals yet',
+                'no_journal': 'No journal entries yet',
+                'no_challenges': 'No challenges yet',
+                'deadline': 'Deadline',
+                'no_deadline': 'No deadline',
+                'progress': 'Progress',
+                'days': 'day',
+                'days_left': 'days left',
+                'completed': 'Completed!',
+                'mark_today': 'Mark Today',
+                'hours': 'hour',
+                'minutes': 'minute',
+                'easy': 'Easy',
+                'medium': 'Medium',
+                'hard': 'Hard',
+                'sun': 'Sunday',
+                'mon': 'Monday',
+                'tue': 'Tuesday',
+                'wed': 'Wednesday',
+                'thu': 'Thursday',
+                'fri': 'Friday',
+                'sat': 'Saturday'
+            }
+        };
+
+        // Storage Management
+        const storage = {
+            async get(key) {
+                try {
+                    const result = await window.storage.get(key, false);
+                    return result ? JSON.parse(result.value) : null;
+                } catch (error) {
+                    console.log('Storage get error:', error);
+                    return null;
+                }
+            },
+            async set(key, value) {
+                try {
+                    await window.storage.set(key, JSON.stringify(value), false);
+                    return true;
+                } catch (error) {
+                    console.error('Storage set error:', error);
+                    return false;
+                }
+            },
+            async delete(key) {
+                try {
+                    await window.storage.delete(key, false);
+                } catch (error) {
+                    console.error('Storage delete error:', error);
+                }
+            }
+        };
+
+        // App State
+        let appData = {
+            tasks: [],
+            habits: [],
+            goals: [],
+            journal: {},
+            timeMinutes: {}, // Changed to store actual minutes instead of block indices
+            challenges: [],
+            settings: {
+                username: '',
+                language: 'ar',
+                theme: 'light',
+                timeBlockSize: 30
+            }
+        };
+
+        let currentLanguage = 'ar';
+        let selectedEmoji = '📝';
+        let selectedDifficulty = 'easy';
+        let selectedJournalDate = null;
+        let currentJournalMonth = new Date();
+
+        // Initialize App
+        async function initApp() {
+            console.log('Initializing app...');
+            const savedData = await storage.get('productivity-app-data-v3');
+            if (savedData) {
+                appData = { ...appData, ...savedData };
+                
+                // Convert old timeBlocks format to new timeMinutes format
+                if (savedData.timeBlocks && !savedData.timeMinutes) {
+                    appData.timeMinutes = {};
+                    for (const [date, blocks] of Object.entries(savedData.timeBlocks)) {
+                        appData.timeMinutes[date] = blocks.map(blockIndex => 
+                            blockIndex * (savedData.settings?.timeBlockSize || 30)
+                        );
+                    }
+                    delete appData.timeBlocks;
+                }
+                
+                console.log('Data loaded:', appData);
+            } else {
+                console.log('No saved data found, using defaults');
+            }
+            
+            // Apply settings
+            currentLanguage = appData.settings.language;
+            document.getElementById('languageSelect').value = currentLanguage;
+            setTheme(appData.settings.theme, false);
+            document.getElementById('timeBlockSize').value = appData.settings.timeBlockSize;
+            document.getElementById('usernameInput').value = appData.settings.username;
+            
+            updateWelcomeMessage();
+            changeLanguage(currentLanguage);
+            renderAll();
+            updateTimeBlocks();
+            renderJournalCalendar();
+        }
+
+        function updateWelcomeMessage() {
+            const hour = new Date().getHours();
+            let greeting = translations[currentLanguage].greeting_evening;
+            if (hour < 12) greeting = translations[currentLanguage].greeting_morning;
+            else if (hour < 18) greeting = translations[currentLanguage].greeting_afternoon;
+            
+            const username = appData.settings.username || (currentLanguage === 'ar' ? 'ضيف' : 'Guest');
+            document.getElementById('welcomeMessage').textContent = `${greeting}، ${username}`;
+        }
+
+        async function saveData() {
+            console.log('Saving data:', appData);
+            const success = await storage.set('productivity-app-data-v3', appData);
+            if (success) {
+                console.log('Data saved successfully');
+            } else {
+                console.error('Failed to save data');
+            }
+            updateStats();
+        }
+
+        function updateStats() {
+            const today = new Date().toDateString();
+            
+            const completedToday = appData.tasks.filter(t => 
+                t.completed && new Date(t.completedDate).toDateString() === today
+            ).length;
+            document.getElementById('completedTasksCount').textContent = completedToday;
+            
+            const todayMinutes = appData.timeMinutes[today] || [];
+            const blockSize = parseInt(appData.settings.timeBlockSize || 30);
+            const blocksCount = Math.ceil(todayMinutes.length / blockSize);
+            document.getElementById('productiveBlocks').textContent = blocksCount;
+            
+            const habitsToday = appData.habits.filter(h => 
+                h.completedDates && h.completedDates.includes(today)
+            ).length;
+            document.getElementById('habitsCompleted').textContent = habitsToday;
+            
+            const activeChallenges = appData.challenges.filter(c => !c.completed).length;
+            document.getElementById('activeChallenges').textContent = activeChallenges;
+        }
+
+        // Settings Panel
+        function openSettings() {
+            document.getElementById('settingsPanel').classList.add('open');
+            document.getElementById('overlay').classList.add('active');
+        }
+
+        function closeSettings() {
+            document.getElementById('settingsPanel').classList.remove('open');
+            document.getElementById('overlay').classList.remove('active');
+        }
+
+        // Theme Management
+        function setTheme(theme, save = true) {
+            appData.settings.theme = theme;
+            if (theme === 'dark') {
+                document.documentElement.classList.add('dark');
+                document.getElementById('darkThemeBtn').classList.add('border-indigo-500', 'bg-indigo-50');
+                document.getElementById('darkThemeBtn').classList.remove('border-gray-300', 'dark:border-gray-600');
+                document.getElementById('lightThemeBtn').classList.remove('border-indigo-500', 'bg-indigo-50');
+                document.getElementById('lightThemeBtn').classList.add('border-gray-300');
+            } else {
+                document.documentElement.classList.remove('dark');
+                document.getElementById('lightThemeBtn').classList.add('border-indigo-500', 'bg-indigo-50');
+                document.getElementById('lightThemeBtn').classList.remove('border-gray-300');
+                document.getElementById('darkThemeBtn').classList.remove('border-indigo-500', 'bg-indigo-50');
+                document.getElementById('darkThemeBtn').classList.add('border-gray-300');
+            }
+            if (save) saveData();
+        }
+
+        // Language Management
+        function changeLanguage(lang) {
+            currentLanguage = lang;
+            appData.settings.language = lang;
+            
+            document.documentElement.lang = lang;
+            document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            
+            document.querySelectorAll('[data-lang-ar]').forEach(el => {
+                if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') {
+                    el.placeholder = el.getAttribute(`data-placeholder-${lang}`);
+                } else if (el.tagName === 'OPTION') {
+                    el.textContent = el.getAttribute(`data-lang-${lang}`);
+                } else {
+                    el.textContent = el.getAttribute(`data-lang-${lang}`);
+                }
+            });
+            
+            updateWelcomeMessage();
+            renderAll();
+            renderJournalCalendar();
+            saveData();
+        }
+
+        document.getElementById('usernameInput').addEventListener('change', function() {
+            appData.settings.username = this.value;
+            updateWelcomeMessage();
+            saveData();
+        });
+
+        // Tab Navigation
+        function switchTab(tab) {
+            ['dashboard', 'tasks', 'habits', 'goals', 'journal', 'time', 'challenges'].forEach(section => {
+                document.getElementById(`section-${section}`).classList.add('hidden');
+                const tabBtn = document.getElementById(`tab-${section}`);
+                if (tabBtn) {
+                    tabBtn.classList.remove('active');
+                }
+            });
+            
+            document.getElementById(`section-${tab}`).classList.remove('hidden');
+            const activeTab = document.getElementById(`tab-${tab}`);
+            if (activeTab) {
+                activeTab.classList.add('active');
+            }
+            
+            if (tab === 'journal') {
+                renderJournalCalendar();
+            }
+        }
+
+        // Emoji Selection
+        function toggleEmojiPicker() {
+            const picker = document.getElementById('emojiPicker');
+            picker.classList.toggle('hidden');
+        }
+
+        function selectEmoji(emoji) {
+            selectedEmoji = emoji;
+            document.getElementById('selectedEmojiBtn').textContent = emoji;
+            document.getElementById('emojiPicker').classList.add('hidden');
+        }
+
+        // Difficulty Selection
+        function setTaskDifficulty(difficulty) {
+            selectedDifficulty = difficulty;
+            ['easy', 'medium', 'hard'].forEach(d => {
+                const btn = document.getElementById(`diff-${d}`);
+                if (d === difficulty) {
+                    btn.classList.add(`bg-${d === 'easy' ? 'green' : d === 'medium' ? 'yellow' : 'red'}-100`);
+                    btn.classList.add(`dark:bg-${d === 'easy' ? 'green' : d === 'medium' ? 'yellow' : 'red'}-900/30`);
+                    btn.classList.remove('text-gray-600', 'dark:text-gray-400');
+                    btn.classList.add(`text-${d === 'easy' ? 'green' : d === 'medium' ? 'yellow' : 'red'}-700`);
+                    btn.classList.add(`dark:text-${d === 'easy' ? 'green' : d === 'medium' ? 'yellow' : 'red'}-400`);
+                } else {
+                    btn.classList.remove(`bg-${d === 'easy' ? 'green' : d === 'medium' ? 'yellow' : 'red'}-100`);
+                    btn.classList.remove(`dark:bg-${d === 'easy' ? 'green' : d === 'medium' ? 'yellow' : 'red'}-900/30`);
+                    btn.classList.add('text-gray-600', 'dark:text-gray-400');
+                    btn.classList.remove(`text-${d === 'easy' ? 'green' : d === 'medium' ? 'yellow' : 'red'}-700`);
+                    btn.classList.remove(`dark:text-${d === 'easy' ? 'green' : d === 'medium' ? 'yellow' : 'red'}-400`);
+                }
+            });
+        }
+
+        // Tasks Management
+        function addTask() {
+            const input = document.getElementById('taskInput');
+            const text = input.value.trim();
+            
+            if (text) {
+                appData.tasks.push({
+                    id: Date.now(),
+                    text: text,
+                    emoji: selectedEmoji,
+                    difficulty: selectedDifficulty,
+                    completed: false,
+                    createdDate: new Date().toISOString(),
+                    order: appData.tasks.length
+                });
+                input.value = '';
+                selectedEmoji = '📝';
+                selectedDifficulty = 'easy';
+                document.getElementById('selectedEmojiBtn').textContent = '📝';
+                setTaskDifficulty('easy');
+                renderTasks();
+                saveData();
+            }
+        }
+
+        function toggleTask(id) {
+            const task = appData.tasks.find(t => t.id === id);
+            if (task) {
+                task.completed = !task.completed;
+                if (task.completed) {
+                    task.completedDate = new Date().toISOString();
+                }
+                renderTasks();
+                saveData();
+            }
+        }
+
+        function deleteTask(id) {
+            appData.tasks = appData.tasks.filter(t => t.id !== id);
+            renderTasks();
+            saveData();
+        }
+
+        function moveTaskUp(id) {
+            const index = appData.tasks.findIndex(t => t.id === id);
+            if (index > 0) {
+                [appData.tasks[index], appData.tasks[index - 1]] = [appData.tasks[index - 1], appData.tasks[index]];
+                renderTasks();
+                saveData();
+            }
+        }
+
+        function moveTaskDown(id) {
+            const index = appData.tasks.findIndex(t => t.id === id);
+            if (index < appData.tasks.length - 1) {
+                [appData.tasks[index], appData.tasks[index + 1]] = [appData.tasks[index + 1], appData.tasks[index]];
+                renderTasks();
+                saveData();
+            }
+        }
+
+        function renderTasks() {
+            const container = document.getElementById('tasksList');
+            if (appData.tasks.length === 0) {
+                container.innerHTML = `<p class="text-gray-500 dark:text-gray-400 text-center py-4">${translations[currentLanguage].no_tasks}</p>`;
+                return;
+            }
+            
+            const difficultyColors = {
+                easy: { bg: 'bg-green-50 dark:bg-green-900/20', border: 'border-green-400 dark:border-green-600', text: 'text-green-700 dark:text-green-400' },
+                medium: { bg: 'bg-yellow-50 dark:bg-yellow-900/20', border: 'border-yellow-400 dark:border-yellow-600', text: 'text-yellow-700 dark:text-yellow-400' },
+                hard: { bg: 'bg-red-50 dark:bg-red-900/20', border: 'border-red-400 dark:border-red-600', text: 'text-red-700 dark:text-red-400' }
+            };
+            
+            container.innerHTML = appData.tasks.map((task, index) => {
+                const colors = difficultyColors[task.difficulty || 'easy'];
+                return `
+                    <div class="flex items-center gap-3 p-4 bg-white dark:bg-gray-800 rounded-xl border-2 ${task.completed ? 'border-green-400 bg-green-50 dark:bg-green-900/40 dark:border-green-600' : colors.border + ' ' + colors.bg} shadow-sm hover:shadow-md transition-all">
+                        <input type="checkbox" ${task.completed ? 'checked' : ''} 
+                            onclick="toggleTask(${task.id})"
+                            class="w-6 h-6 text-indigo-600 rounded cursor-pointer flex-shrink-0">
+                        <span class="text-2xl">${task.emoji || '📝'}</span>
+                        <span class="${task.completed ? 'line-through text-gray-500 dark:text-gray-400' : 'text-gray-900 dark:text-white'} flex-1 font-medium">
+                            ${task.text}
+                        </span>
+                        <span class="text-xs font-bold px-2 py-1 rounded-full ${colors.text} ${colors.bg}">${translations[currentLanguage][task.difficulty || 'easy']}</span>
+                        <div class="flex gap-1">
+                            ${index > 0 ? `<button onclick="moveTaskUp(${task.id})" class="p-1 text-gray-500 hover:text-indigo-600 dark:text-gray-400 dark:hover:text-indigo-400">▲</button>` : '<span class="w-6"></span>'}
+                            ${index < appData.tasks.length - 1 ? `<button onclick="moveTaskDown(${task.id})" class="p-1 text-gray-500 hover:text-indigo-600 dark:text-gray-400 dark:hover:text-indigo-400">▼</button>` : '<span class="w-6"></span>'}
+                        </div>
+                        <button onclick="deleteTask(${task.id})" class="text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 p-1">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"/>
+                            </svg>
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Habits Management
+        function addHabit() {
+            const input = document.getElementById('habitInput');
+            const text = input.value.trim();
+            
+            if (text) {
+                appData.habits.push({
+                    id: Date.now(),
+                    text: text,
+                    completedDates: [],
+                    createdDate: new Date().toISOString()
+                });
+                input.value = '';
+                renderHabits();
+                saveData();
+            }
+        }
+
+        function toggleHabit(id) {
+            const habit = appData.habits.find(h => h.id === id);
+            const today = new Date().toDateString();
+            
+            if (habit) {
+                if (!habit.completedDates) habit.completedDates = [];
+                const index = habit.completedDates.indexOf(today);
+                
+                if (index > -1) {
+                    habit.completedDates.splice(index, 1);
+                } else {
+                    habit.completedDates.push(today);
+                }
+                
+                renderHabits();
+                saveData();
+            }
+        }
+
+        function deleteHabit(id) {
+            appData.habits = appData.habits.filter(h => h.id !== id);
+            renderHabits();
+            saveData();
+        }
+
+        function renderHabits() {
+            const container = document.getElementById('habitsList');
+            const today = new Date().toDateString();
+            
+            if (appData.habits.length === 0) {
+                container.innerHTML = `<p class="text-gray-500 dark:text-gray-400 text-center py-4">${translations[currentLanguage].no_habits}</p>`;
+                return;
+            }
+            
+            container.innerHTML = appData.habits.map(habit => {
+                const completedToday = habit.completedDates && habit.completedDates.includes(today);
+                const streak = habit.completedDates ? habit.completedDates.length : 0;
+                
+                return `
+                    <div class="p-4 bg-white dark:bg-gray-800 rounded-xl border-2 ${completedToday ? 'border-purple-400 bg-purple-50 dark:bg-purple-900/40 dark:border-purple-600' : 'border-purple-300 dark:border-purple-600'} shadow-sm hover:shadow-md transition-all">
+                        <div class="flex items-center gap-3 mb-2">
+                            <input type="checkbox" ${completedToday ? 'checked' : ''} 
+                                onclick="toggleHabit(${habit.id})"
+                                class="w-6 h-6 text-purple-600 rounded cursor-pointer">
+                            <span class="flex-1 text-gray-900 dark:text-white font-medium">${habit.text}</span>
+                            <span class="text-sm text-purple-700 dark:text-purple-400 font-bold bg-purple-100 dark:bg-purple-900/50 px-3 py-1 rounded-full">${streak} ${translations[currentLanguage].days}</span>
+                            <button onclick="deleteHabit(${habit.id})" class="text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 p-1">
+                                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"/>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Goals Management
+        function addGoal() {
+            const input = document.getElementById('goalInput');
+            const deadline = document.getElementById('goalDeadline');
+            const text = input.value.trim();
+            
+            if (text) {
+                appData.goals.push({
+                    id: Date.now(),
+                    text: text,
+                    deadline: deadline.value,
+                    progress: 0,
+                    completed: false,
+                    createdDate: new Date().toISOString()
+                });
+                input.value = '';
+                deadline.value = '';
+                renderGoals();
+                saveData();
+            }
+        }
+
+        function updateGoalProgress(id, progress) {
+            const goal = appData.goals.find(g => g.id === id);
+            if (goal) {
+                goal.progress = parseInt(progress);
+                if (goal.progress >= 100) {
+                    goal.completed = true;
+                }
+                renderGoals();
+                saveData();
+            }
+        }
+
+        function deleteGoal(id) {
+            appData.goals = appData.goals.filter(g => g.id !== id);
+            renderGoals();
+            saveData();
+        }
+
+        function renderGoals() {
+            const container = document.getElementById('goalsList');
+            
+            if (appData.goals.length === 0) {
+                container.innerHTML = `<p class="text-gray-500 dark:text-gray-400 text-center py-4">${translations[currentLanguage].no_goals}</p>`;
+                return;
+            }
+            
+            container.innerHTML = appData.goals.map(goal => {
+                const deadline = goal.deadline ? new Date(goal.deadline).toLocaleDateString(currentLanguage === 'ar' ? 'ar-SA' : 'en-US') : translations[currentLanguage].no_deadline;
+                
+                return `
+                    <div class="p-4 bg-white dark:bg-gray-800 rounded-xl border-2 ${goal.completed ? 'border-green-400 bg-green-50 dark:bg-green-900/40 dark:border-green-600' : 'border-pink-300 dark:border-pink-600'} shadow-sm hover:shadow-md transition-all">
+                        <div class="flex items-start justify-between mb-3">
+                            <div class="flex-1">
+                                <h3 class="font-bold text-gray-900 dark:text-white mb-1">${goal.text}</h3>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">${translations[currentLanguage].deadline}: ${deadline}</p>
+                            </div>
+                            <button onclick="deleteGoal(${goal.id})" class="text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 p-1">
+                                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="mb-2">
+                            <div class="flex items-center justify-between text-sm mb-1">
+                                <span class="dark:text-gray-300 font-semibold">${translations[currentLanguage].progress}</span>
+                                <span class="font-bold text-pink-600 dark:text-pink-400">${goal.progress}%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-4">
+                                <div class="bg-gradient-to-r from-pink-500 to-purple-500 h-4 rounded-full transition-all" 
+                                    style="width: ${goal.progress}%"></div>
+                            </div>
+                        </div>
+                        <input type="range" min="0" max="100" value="${goal.progress}" 
+                            onchange="updateGoalProgress(${goal.id}, this.value)"
+                            class="w-full accent-pink-600 cursor-pointer h-2">
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Journal Management with Calendar
+        function renderJournalCalendar() {
+            const year = currentJournalMonth.getFullYear();
+            const month = currentJournalMonth.getMonth();
+            
+            const monthNames = currentLanguage === 'ar' 
+                ? ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر']
+                : ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+            
+            document.getElementById('currentMonthYear').textContent = `${monthNames[month]} ${year}`;
+            
+            const firstDay = new Date(year, month, 1);
+            const lastDay = new Date(year, month + 1, 0);
+            const startDay = firstDay.getDay();
+            const daysInMonth = lastDay.getDate();
+            
+            const dayNames = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+            
+            let calendarHTML = '';
+            
+            // Day headers
+            dayNames.forEach(day => {
+                calendarHTML += `<div class="text-center font-bold text-sm p-2 bg-indigo-100 dark:bg-indigo-900/30 rounded">${translations[currentLanguage][day]}</div>`;
+            });
+            
+            // Empty cells before first day
+            for (let i = 0; i < startDay; i++) {
+                calendarHTML += '<div></div>';
+            }
+            
+            // Days
+            for (let day = 1; day <= daysInMonth; day++) {
+                const date = new Date(year, month, day);
+                const dateString = date.toISOString().split('T')[0];
+                const hasEntry = appData.journal[dateString];
+                const isToday = date.toDateString() === new Date().toDateString();
+                
+                calendarHTML += `
+                    <div onclick="selectJournalDate('${dateString}')" 
+                        class="calendar-day p-2 border-2 rounded-xl text-center ${isToday ? 'border-indigo-500 bg-indigo-50 dark:bg-indigo-900/30' : 'border-gray-200 dark:border-gray-600'} ${hasEntry ? 'bg-green-50 dark:bg-green-900/20' : 'bg-white dark:bg-gray-800'}">
+                        <div class="font-bold text-lg dark:text-white">${day}</div>
+                        ${hasEntry ? '<div class="text-xs text-green-600 dark:text-green-400 mt-1">✓</div>' : ''}
+                    </div>
+                `;
+            }
+            
+            document.getElementById('journalCalendar').innerHTML = calendarHTML;
+        }
+
+        function changeMonth(delta) {
+            currentJournalMonth.setMonth(currentJournalMonth.getMonth() + delta);
+            renderJournalCalendar();
+        }
+
+        function selectJournalDate(dateString) {
+            selectedJournalDate = dateString;
+            const date = new Date(dateString);
+            const formattedDate = date.toLocaleDateString(currentLanguage === 'ar' ? 'ar-SA' : 'en-US', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            
+            document.getElementById('selectedDayTitle').textContent = formattedDate;
+            document.getElementById('journalEntryForm').classList.remove('hidden');
+            
+            const entry = appData.journal[dateString];
+            if (entry) {
+                document.getElementById('journalTitle').value = entry.title;
+                document.getElementById('journalContent').value = entry.content;
+                document.getElementById('existingEntry').classList.remove('hidden');
+            } else {
+                document.getElementById('journalTitle').value = '';
+                document.getElementById('journalContent').value = '';
+                document.getElementById('existingEntry').classList.add('hidden');
+            }
+        }
+
+        function addJournalEntry() {
+            if (!selectedJournalDate) return;
+            
+            const title = document.getElementById('journalTitle');
+            const content = document.getElementById('journalContent');
+            
+            if (title.value.trim() && content.value.trim()) {
+                appData.journal[selectedJournalDate] = {
+                    title: title.value.trim(),
+                    content: content.value.trim(),
+                    date: selectedJournalDate
+                };
+                
+                title.value = '';
+                content.value = '';
+                renderJournalCalendar();
+                saveData();
+                
+                alert(currentLanguage === 'ar' ? 'تم حفظ المذكرة بنجاح!' : 'Note saved successfully!');
+            }
+        }
+
+        // Time Blocks Management with Minutes-based System
+        function updateTimeBlockSize() {
+            appData.settings.timeBlockSize = parseInt(document.getElementById('timeBlockSize').value);
+            updateTimeBlocks();
+            saveData();
+        }
+        
+        function updateTimeBlocks() {
+            const blockSize = parseInt(appData.settings.timeBlockSize || 30);
+            const totalBlocks = (24 * 60) / blockSize;
+            const cols = blockSize === 15 ? 12 : (blockSize === 30 ? 8 : 6);
+            
+            const grid = document.getElementById('timeBlocksGrid');
+            grid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+            
+            const today = new Date().toDateString();
+            if (!appData.timeMinutes[today]) {
+                appData.timeMinutes[today] = [];
+            }
+            
+            let html = '';
+            for (let i = 0; i < totalBlocks; i++) {
+                const blockStartMinutes = i * blockSize;
+                const blockEndMinutes = blockStartMinutes + blockSize;
+                const hours = Math.floor(blockStartMinutes / 60);
+                const minutes = blockStartMinutes % 60;
+                const timeLabel = `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}`;
+                
+                // Calculate how many minutes of this block are marked as productive
+                const productiveMinutesInBlock = appData.timeMinutes[today].filter(
+                    minute => minute >= blockStartMinutes && minute < blockEndMinutes
+                ).length;
+                
+                const fillPercentage = (productiveMinutesInBlock / blockSize) * 100;
+                
+                let blockClass = '';
+                let styleAttr = '';
+                let textClass = 'text-gray-700 dark:text-gray-300';
+                
+                if (fillPercentage === 100) {
+                    // Fully productive
+                    blockClass = 'productive';
+                    textClass = 'text-white';
+                } else if (fillPercentage > 0) {
+                    // Partially productive with dynamic gradient
+                    blockClass = 'partial-fill';
+                    styleAttr = `style="--fill-height: ${fillPercentage}%"`;
+                    textClass = fillPercentage > 50 ? 'text-white' : 'text-gray-700 dark:text-gray-300';
+                }
+                
+                html += `
+                    <div onclick="toggleTimeBlock(${i})" 
+                        class="time-block ${blockClass} rounded-lg flex items-center justify-center text-xs font-semibold"
+                        ${styleAttr}
+                        title="${timeLabel} - ${productiveMinutesInBlock} ${translations[currentLanguage].minutes} / ${blockSize}">
+                        <span class="time-label ${textClass}">${timeLabel}</span>
+                    </div>
+                `;
+            }
+            
+            grid.innerHTML = html;
+            updateProductiveTime();
+        }
+
+        function toggleTimeBlock(blockIndex) {
+            const today = new Date().toDateString();
+            if (!appData.timeMinutes[today]) {
+                appData.timeMinutes[today] = [];
+            }
+            
+            const blockSize = parseInt(appData.settings.timeBlockSize || 30);
+            const blockStartMinutes = blockIndex * blockSize;
+            const blockEndMinutes = blockStartMinutes + blockSize;
+            
+            // Check if this block has any productive minutes
+            const hasProductiveMinutes = appData.timeMinutes[today].some(
+                minute => minute >= blockStartMinutes && minute < blockEndMinutes
+            );
+            
+            if (hasProductiveMinutes) {
+                // Remove all minutes in this block
+                appData.timeMinutes[today] = appData.timeMinutes[today].filter(
+                    minute => minute < blockStartMinutes || minute >= blockEndMinutes
+                );
+            } else {
+                // Add all minutes in this block
+                for (let minute = blockStartMinutes; minute < blockEndMinutes; minute++) {
+                    if (!appData.timeMinutes[today].includes(minute)) {
+                        appData.timeMinutes[today].push(minute);
+                    }
+                }
+            }
+            
+            // Sort the minutes array
+            appData.timeMinutes[today].sort((a, b) => a - b);
+            
+            updateTimeBlocks();
+            saveData();
+        }
+
+        function updateProductiveTime() {
+            const today = new Date().toDateString();
+            const totalMinutes = (appData.timeMinutes[today] || []).length;
+            const hours = Math.floor(totalMinutes / 60);
+            const minutes = totalMinutes % 60;
+            
+            let timeText = '';
+            if (hours > 0) {
+                timeText = `${hours} ${translations[currentLanguage].hours}`;
+                if (minutes > 0) {
+                    timeText += ` ${minutes} ${translations[currentLanguage].minutes}`;
+                }
+            } else {
+                timeText = `${minutes} ${translations[currentLanguage].minutes}`;
+            }
+            
+            document.getElementById('totalProductiveTime').textContent = timeText;
+        }
+
+        // Challenges Management
+        function addChallenge() {
+            const input = document.getElementById('challengeInput');
+            const days = document.getElementById('challengeDays');
+            const startDays = document.getElementById('challengeStartDays');
+            const text = input.value.trim();
+            const duration = parseInt(days.value);
+            const alreadyCompleted = parseInt(startDays.value) || 0;
+            
+            if (text && duration > 0) {
+                appData.challenges.push({
+                    id: Date.now(),
+                    text: text,
+                    duration: duration,
+                    startDate: new Date().toISOString(),
+                    completed: false,
+                    currentStreak: alreadyCompleted,
+                    lastChecked: null
+                });
+                input.value = '';
+                days.value = '';
+                startDays.value = '';
+                renderChallenges();
+                saveData();
+            }
+        }
+
+        function markChallengeDay(id) {
+            const challenge = appData.challenges.find(c => c.id === id);
+            if (!challenge || challenge.completed) return;
+            
+            const today = new Date().toDateString();
+            
+            // Check if already marked today
+            if (challenge.lastChecked === today) {
+                alert(currentLanguage === 'ar' ? 'لقد أكملت هذا اليوم بالفعل!' : 'You already marked today!');
+                return;
+            }
+            
+            challenge.currentStreak++;
+            challenge.lastChecked = today;
+            
+            if (challenge.currentStreak >= challenge.duration) {
+                challenge.completed = true;
+            }
+            
+            renderChallenges();
+            saveData();
+        }
+
+        function deleteChallenge(id) {
+            appData.challenges = appData.challenges.filter(c => c.id !== id);
+            renderChallenges();
+            saveData();
+        }
+
+        function renderChallenges() {
+            const container = document.getElementById('challengesList');
+            
+            if (appData.challenges.length === 0) {
+                container.innerHTML = `<p class="text-gray-500 dark:text-gray-400 text-center py-4 col-span-full">${translations[currentLanguage].no_challenges}</p>`;
+                return;
+            }
+            
+            container.innerHTML = appData.challenges.map(challenge => {
+                const progress = (challenge.currentStreak / challenge.duration) * 100;
+                const daysLeft = challenge.duration - challenge.currentStreak;
+                const today = new Date().toDateString();
+                const canMarkToday = challenge.lastChecked !== today && !challenge.completed;
+                
+                return `
+                    <div class="p-6 bg-white dark:bg-gray-800 rounded-xl border-2 ${challenge.completed ? 'border-green-400 bg-green-50 dark:bg-green-900/40 dark:border-green-600' : 'border-green-300 dark:border-green-600'} shadow-sm hover:shadow-md transition-all">
+                        <div class="flex items-start justify-between mb-3">
+                            <div class="flex-1">
+                                <h3 class="font-bold text-gray-900 dark:text-white mb-1">${challenge.text}</h3>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">
+                                    ${challenge.completed ? `✅ ${translations[currentLanguage].completed}` : `${daysLeft} ${translations[currentLanguage].days_left}`}
+                                </p>
+                            </div>
+                            <button onclick="deleteChallenge(${challenge.id})" class="text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 p-1">
+                                <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                                    <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z"/>
+                                </svg>
+                            </button>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <div class="flex items-center justify-between text-sm mb-1">
+                                <span class="dark:text-gray-300 font-semibold">${translations[currentLanguage].progress}</span>
+                                <span class="font-bold text-green-600 dark:text-green-400">${challenge.currentStreak}/${challenge.duration}</span>
+                            </div>
+                            <div class="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-4">
+                                <div class="bg-gradient-to-r from-green-500 to-emerald-500 h-4 rounded-full transition-all" 
+                                    style="width: ${progress}%"></div>
+                            </div>
+                        </div>
+                        
+                        ${canMarkToday ? `
+                            <button onclick="markChallengeDay(${challenge.id})" 
+                                class="w-full bg-green-600 text-white py-3 rounded-lg font-semibold hover:bg-green-700 transition-all">
+                                ✓ ${translations[currentLanguage].mark_today}
+                            </button>
+                        ` : challenge.completed ? '' : `
+                            <div class="w-full bg-gray-300 dark:bg-gray-600 text-gray-600 dark:text-gray-400 py-3 rounded-lg font-semibold text-center">
+                                ${currentLanguage === 'ar' ? 'تم التحديد اليوم' : 'Already marked today'}
+                            </div>
+                        `}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Render all sections
+        function renderAll() {
+            renderTasks();
+            renderHabits();
+            renderGoals();
+            renderChallenges();
+            updateStats();
+        }
+
+        // Reset all data
+        async function resetAllData() {
+            if (confirm(currentLanguage === 'ar' ? 'هل أنت متأكد من حذف جميع البيانات؟' : 'Are you sure you want to delete all data?')) {
+                appData = {
+                    tasks: [],
+                    habits: [],
+                    goals: [],
+                    journal: {},
+                    timeMinutes: {},
+                    challenges: [],
+                    settings: appData.settings
+                };
+                await saveData();
+                renderAll();
+                updateTimeBlocks();
+                renderJournalCalendar();
+            }
+        }
+
+        // Keyboard shortcuts
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('taskInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') addTask();
+            });
+            document.getElementById('habitInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') addHabit();
+            });
+        });
+
+        // Initialize app
+        initApp();
+    </script>
+</body>
+</html>
